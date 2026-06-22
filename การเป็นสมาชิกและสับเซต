@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เกม เซต ม.4 เรื่อง การเป็นสมาชิก(∈)และสับเซต(⊂)</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Sarabun:wght@400;700&display=swap');
+        
+        * {
+            box-sizing: border-box;
+            font-family: 'Sarabun', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* หน้าจอเริ่มเกม */
+        #start-screen {
+            position: absolute;
+            background-color: rgba(255, 255, 255, 0.95);
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+            text-align: center;
+            padding: 20px;
+        }
+        #start-screen h1 {
+            font-size: 38px;
+            color: #4a148c;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        #start-screen h2 {
+            font-size: 24px;
+            color: #7b1fa2;
+            margin-bottom: 30px;
+        }
+        .mode-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .start-btn {
+            padding: 18px 30px;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+        }
+        .btn-membership {
+            background: linear-gradient(45deg, #2196F3, #00BCD4);
+        }
+        .btn-membership:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 20px rgba(33, 150, 243, 0.4);
+        }
+        .btn-subset {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+        }
+        .btn-subset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 9px 20px rgba(76, 175, 80, 0.4);
+        }
+        .start-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        /* หน้าจอเกมหลัก */
+        .game-container {
+            background-color: white;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            text-align: center;
+            width: 90%;
+            max-width: 500px;
+            display: none; 
+            position: relative;
+        }
+        
+        .mode-indicator {
+            font-size: 16px;
+            background-color: #f3e5f5;
+            color: #7b1fa2;
+            padding: 5px 15px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-bottom: 15px;
+            font-weight: bold;
+        }
+
+        /* ระบบเวลา */
+        .timer-box {
+            font-size: 26px;
+            font-weight: bold;
+            background-color: #333;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 12px;
+            display: inline-block;
+            margin-bottom: 15px;
+            min-width: 160px;
+        }
+        
+        /* แอนิเมชันเวลานับถอยหลัง 10 วินาทีสุดท้าย */
+        @keyframes pulseAlert {
+            0% { transform: scale(1); background-color: #d32f2f; box-shadow: 0 0 10px #d32f2f; }
+            50% { transform: scale(1.1); background-color: #ff1744; box-shadow: 0 0 25px #ff1744; }
+            100% { transform: scale(1); background-color: #d32f2f; box-shadow: 0 0 10px #d32f2f; }
+        }
+        .time-danger {
+            color: #ffffff !important;
+            animation: pulseAlert 0.5s infinite;
+        }
+
+        .score-board {
+            font-size: 22px;
+            color: #2e7d32;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .question {
+            font-size: 38px;
+            font-weight: bold;
+            margin: 25px 0;
+            color: #222;
+            min-height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            padding: 10px;
+        }
+        .choices {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        button.choice-btn {
+            padding: 15px;
+            font-size: 32px;
+            cursor: pointer;
+            border: 2px solid #673ab7;
+            background-color: white;
+            color: #673ab7;
+            border-radius: 12px;
+            transition: all 0.15s ease;
+            font-weight: bold;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        button.choice-btn:hover {
+            background-color: #673ab7;
+            color: white;
+            transform: translateY(-2px);
+        }
+        button.choice-btn:active {
+            transform: translateY(1px);
+        }
+        #feedback {
+            margin-top: 20px;
+            font-size: 22px;
+            font-weight: bold;
+            height: 30px;
+        }
+
+        /* หน้าจอหมดเวลา */
+        #timeout-screen {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: rgba(211, 47, 47, 0.96);
+            color: white;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 20;
+            border-radius: 20px;
+            padding: 20px;
+        }
+        #timeout-screen h2 {
+            font-size: 64px;
+            margin: 0;
+            font-weight: bold;
+            text-shadow: 3px 3px 0 #000;
+            animation: shake 0.4s infinite;
+        }
+        
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            10% { transform: translate(-1px, -2px) rotate(-1deg); }
+            20% { transform: translate(-3px, 0px) rotate(1deg); }
+            30% { transform: translate(3px, 2px) rotate(0deg); }
+            40% { transform: translate(1px, -1px) rotate(1deg); }
+            50% { transform: translate(-1px, 2px) rotate(-1deg); }
+            60% { transform: translate(-3px, 1px) rotate(0deg); }
+            70% { transform: translate(3px, 1px) rotate(-1deg); }
+            80% { transform: translate(-1px, -1px) rotate(1deg); }
+            90% { transform: translate(1px, 2px) rotate(0deg); }
+            100% { transform: translate(1px, -2px) rotate(-1deg); }
+        }
+        
+        .restart-btn {
+            padding: 12px 30px;
+            font-size: 20px;
+            background-color: #fff;
+            color: #d32f2f;
+            border: none;
+            border-radius: 50px;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            margin-top: 25px;
+            transition: 0.2s;
+        }
+        .restart-btn:hover {
+            transform: scale(1.05);
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body>
+
+<div id="start-screen">
+    <h1>เกม เซต ม.4</h1>
+    <h2>เรื่อง การเป็นสมาชิก(∈) และ สับเซต(⊂)</h2>
+    <p style="font-size: 18px; color: #555; margin-bottom: 25px; max-width: 360px;">
+        ท้าทายความสามารถกับเวลาจับเวลา 90 วินาที! เลือกโหมดที่ต้องการทดสอบด้านล่างนี้เลยครับ
+    </p>
+    <div class="mode-container">
+        <button class="start-btn btn-membership" onclick="startGame('membership')">โหมดที่ 1: การเป็นสมาชิก (∈, ∉)</button>
+        <button class="start-btn btn-subset" onclick="startGame('subset')">โหมดที่ 2: การเป็นสับเซต (⊂, ⊄)</button>
+    </div>
+</div>
+
+<div class="game-container" id="game-container">
+    <div id="mode-text" class="mode-indicator">โหมด: -</div><br>
+    <div class="timer-box" id="timer-box">เวลา: <span id="time">90</span> วินาที</div>
+    <div class="score-board">คะแนนปัจจุบัน: <span id="score">0</span></div>
+    
+    <div class="question" id="questionText">กำลังโหลดโจทย์...</div>
+    
+    <div class="choices">
+        <button class="choice-btn" onclick="checkAnswer('∈')">∈</button>
+        <button class="choice-btn" onclick="checkAnswer('∉')">∉</button>
+        <button class="choice-btn" onclick="checkAnswer('⊂')">⊂</button>
+        <button class="choice-btn" onclick="checkAnswer('⊄')">⊄</button>
+    </div>
+
+    <div id="feedback"></div>
+
+    <div id="timeout-screen">
+        <h2>TIME OUT!</h2>
+        <p style="font-size: 26px; margin-top: 15px; font-weight: bold;">หมดเวลาแล้วจ้า!</p>
+        <p style="font-size: 22px; margin-top: 5px;">คะแนนรวมที่คุณทำได้: <span id="final-score" style="font-size: 32px; color: #ffeb3b;">0</span> คะแนน</p>
+        <button class="restart-btn" onclick="location.reload()">กลับสู่หน้าหลัก / เล่นใหม่</button>
+    </div>
+</div>
+
+<script>
+    let audioCtx = null;
+    let alarmInterval = null;
+    let bgmInterval = null;
+
+    function initAudio() {
+        if (!audioCtx) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+    }
+
+    function playTone(freq, type, duration, vol) {
+        try {
+            initAudio();
+            if (!audioCtx) return;
+            let osc = audioCtx.createOscillator();
+            let gain = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.00001, audioCtx.currentTime + duration);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start();
+            osc.stop(audioCtx.currentTime + duration);
+        } catch(e) { console.log("Audio Error:", e); }
+    }
+
+    function playStartSound() {
+        playTone(392.00, 'sine', 0.15, 0.2); 
+        setTimeout(() => playTone(523.25, 'sine', 0.15, 0.2), 100); 
+        setTimeout(() => playTone(659.25, 'sine', 0.15, 0.2), 200); 
+        setTimeout(() => playTone(783.99, 'sine', 0.3, 0.3), 300); 
+    }
+
+    function playCorrectSound() {
+        playTone(523.25, 'sine', 0.1, 0.2);
+        setTimeout(() => playTone(659.25, 'sine', 0.1, 0.2), 80);
+        setTimeout(() => playTone(783.99, 'sine', 0.15, 0.2), 160);
+    }
+
+    function playWrongSound() {
+        playTone(180, 'sawtooth', 0.3, 0.25);
+    }
+
+    function startBgm() {
+        try {
+            initAudio();
+            let notes = [261.63, 329.63, 392.00, 329.63, 293.66, 349.23, 440.00, 349.23]; 
+            let step = 0;
+            bgmInterval = setInterval(() => {
+                if (timeLeft > 10) {
+                    playTone(notes[step % notes.length] * 0.5, 'triangle', 0.4, 0.04);
+                    step++;
+                }
+            }, 300);
+        } catch(e) {}
+    }
+
+    // เพิ่มจำนวนข้อสอบให้มากขึ้นเพื่อลดโอกาสที่เด็กจะทำหมดก่อนเวลา
+    const membershipQuestions = [
+        { q: "2 ... {1, 2, 3}", a: "∈" },
+        { q: "5 ... {1, 2, 3}", a: "∉" },
+        { q: "{2} ... {1, 2, 3}", a: "∉" }, 
+        { q: "{1} ... {{1}, 2, 3}", a: "∈" }, 
+        { q: "1 ... {{1}, 2, 3}", a: "∉" }, 
+        { q: "∅ ... {1, 2, 3}", a: "∉" }, 
+        { q: "∅ ... {∅, 1, 2}", a: "∈" },
+        { q: "a ... {a, {b}}", a: "∈" },
+        { q: "b ... {a, {b}}", a: "∉" },
+        { q: "{b} ... {a, {b}}", a: "∈" },
+        { q: "3 ... {1, 2, {3}}", a: "∉" },
+        { q: "{3} ... {1, 2, {3}}", a: "∈" },
+        { q: "0 ... {1, 2, 3}", a: "∉" },
+        { q: "{1, 2} ... {{1, 2}, 3, 4}", a: "∈" },
+        { q: "{1, 2} ... {1, 2, 3}", a: "∉" },
+        { q: "{{2}} ... {1, {2}, 3}", a: "∈" }
+    ];
+
+    const subsetQuestions = [
+        { q: "{1} ... {1, 2, 3}", a: "⊂" },
+        { q: "{4} ... {1, 2, 3}", a: "⊄" },
+        { q: "1 ... {1, 2, 3}", a: "⊄" }, 
+        { q: "∅ ... {1, 2, 3}", a: "⊂" }, 
+        { q: "∅ ... ∅", a: "⊂" },
+        { q: "{1, 2} ... {1, 2, 3}", a: "⊂" },
+        { q: "{1, 4} ... {1, 2, 3}", a: "⊄" },
+        { q: "{{1}} ... {{1}, 2, 3}", a: "⊂" },
+        { q: "{1} ... {{1}, 2, 3}", a: "⊄" },
+        { q: "{a, b} ... {a, {b}, c}", a: "⊄" }, 
+        { q: "{} ... {1, 5}", a: "⊂" }, 
+        { q: "{1, 2, 3} ... {1, 2, 3}", a: "⊂" },
+        { q: "{0} ... {1, 2, 3}", a: "⊄" },
+        { q: "{2, 3} ... {1, 2, 3, 4}", a: "⊂" },
+        { q: "{{1, 2}} ... {{1, 2}, 3}", a: "⊂" },
+        { q: "{a, c} ... {a, b, c}", a: "⊂" }
+    ];
+
+    let currentPool = [];
+    let availableQuestions = []; // เก็บข้อสอบที่ยังไม่ได้ตอบในรอบนั้นๆ
+    let score = 0;
+    let timeLeft = 90;
+    let timerInterval;
+    let currentCorrectAnswer = "";
+
+    // ฟังก์ชันสับเปลี่ยนข้อมูลใน Array (สับไพ่)
+    function shuffleArray(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+    }
+
+    function startGame(mode) {
+        initAudio();
+        playStartSound();
+        
+        if (mode === 'membership') {
+            currentPool = [...membershipQuestions];
+            document.getElementById("mode-text").innerText = "โหมด: การเป็นสมาชิก (∈, ∉)";
+            document.getElementById("mode-text").style.backgroundColor = "#e3f2fd";
+            document.getElementById("mode-text").style.color = "#1565c0";
+        } else {
+            currentPool = [...subsetQuestions];
+            document.getElementById("mode-text").innerText = "โหมด: การเป็นสับเซต (⊂, ⊄)";
+            document.getElementById("mode-text").style.backgroundColor = "#e8f5e9";
+            document.getElementById("mode-text").style.color = "#2e7d32";
+        }
+
+        // คัดลอกข้อสอบและสับไพ่ตอนเริ่มเกม
+        availableQuestions = [...currentPool];
+        shuffleArray(availableQuestions);
+
+        document.getElementById("start-screen").style.display = "none";
+        document.getElementById("game-container").style.display = "block";
+        
+        startBgm();
+        timerInterval = setInterval(updateTimer, 1000);
+        
+        nextQuestion();
+    }
+
+    function updateTimer() {
+        timeLeft--;
+        document.getElementById("time").innerText = timeLeft;
+        let timerBox = document.getElementById("timer-box");
+
+        if (timeLeft <= 10 && timeLeft > 0) {
+            timerBox.classList.add("time-danger");
+            playTone(880, 'sine', 0.1, 0.25); 
+        } 
+        else if (timeLeft === 0) {
+            clearInterval(timerInterval);
+            clearInterval(bgmInterval);
+            
+            alarmInterval = setInterval(() => {
+                playTone(987.77, 'sine', 0.05, 0.2);
+                playTone(880.00, 'sine', 0.05, 0.2);
+            }, 100);
+
+            setTimeout(() => {
+                clearInterval(alarmInterval);
+            }, 3000);
+
+            document.getElementById("final-score").innerText = score;
+            document.getElementById("timeout-screen").style.display = "flex";
+        }
+    }
+
+    function nextQuestion() {
+        // หากเด็กทำเร็วมากจนโจทย์ในกองหมด (ก่อนหมดเวลา) ให้เติมกองแล้วสับใหม่
+        if (availableQuestions.length === 0) {
+            availableQuestions = [...currentPool];
+            shuffleArray(availableQuestions);
+        }
+
+        // หยิบข้อสอบข้อสุดท้ายออกมาจากกอง (pop) ทำให้ข้อนี้จะไม่ซ้ำจนกว่ากองจะหมด
+        let qData = availableQuestions.pop();
+        
+        document.getElementById("questionText").innerText = qData.q;
+        currentCorrectAnswer = qData.a;
+        document.getElementById("feedback").innerText = "";
+        
+        let btns = document.querySelectorAll('.choice-btn');
+        btns.forEach(btn => btn.disabled = false);
+    }
+
+    function checkAnswer(playerAnswer) {
+        let btns = document.querySelectorAll('.choice-btn');
+        btns.forEach(btn => btn.disabled = true);
+
+        let feedbackEl = document.getElementById("feedback");
+
+        if (playerAnswer === currentCorrectAnswer) {
+            score += 10;
+            document.getElementById("score").innerText = score;
+            feedbackEl.innerText = "✅ ถูกต้อง! (+10 คะแนน)";
+            feedbackEl.style.color = "#2e7d32";
+            playCorrectSound();
+        } else {
+            feedbackEl.innerText = "❌ ผิดครับ! (เฉลยคือ " + currentCorrectAnswer + ")";
+            feedbackEl.style.color = "#c62828";
+            playWrongSound();
+        }
+
+        setTimeout(nextQuestion, 1000);
+    }
+</script>
+
+</body>
+</html>
